@@ -2,7 +2,7 @@
 variable "aws_region" {
   description = "AWS region for bootstrap resources"
   type        = string
-  default     = "ap-southeast-2"
+  default     = "us-east-1"
 }
 
 variable "project_name" {

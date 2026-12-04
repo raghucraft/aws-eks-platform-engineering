@@ -1,9 +1,9 @@
 
 terraform {
   backend "s3" {
-    bucket       = "aws-eks-platform-tfstate-613719615912"
+    bucket       = "aws-eks-platform-tfstate-917156309466"
     key          = "aws-eks-platform/dev/terraform.tfstate"
-    region       = "ap-southeast-2"
+    region       = "us-east-1"
     encrypt      = true
     use_lockfile = true
   }
