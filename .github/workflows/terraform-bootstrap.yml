@@ -33,7 +33,7 @@ jobs:
 
       - name: Initialize Terraform with local state
         working-directory: terraform/bootstrap
-        run: terraform init
+        run: terraform init init -backend=false
 
       - name: Terraform Format Check
         working-directory: terraform/bootstrap
@@ -55,3 +55,5 @@ jobs:
         working-directory: terraform/bootstrap
         run: |
           terraform init -migrate-state -force-copy
+
+          
