@@ -46,20 +46,51 @@ jobs:
       - name: Import Existing S3 Bucket
         working-directory: terraform/bootstrap
         run: |
-          terraform import \
-            aws_s3_bucket.terraform_state \
-            aws-eks-platform-tfstate-917156309466
+          terraform import aws_s3_bucket.terraform_state aws-eks-platform-tfstate-917156309466
 
-      - name: Verify Imported State
+      - name: Import S3 Versioning
+        working-directory: terraform/bootstrap
+        run: |
+          terraform import aws_s3_bucket_versioning.terraform_state aws-eks-platform-tfstate-917156309466
+
+      - name: Import S3 Encryption
+        working-directory: terraform/bootstrap
+        run: |
+          terraform import aws_s3_bucket_server_side_encryption_configuration.terraform_state aws-eks-platform-tfstate-917156309466
+
+      - name: Import S3 Public Access Block
+        working-directory: terraform/bootstrap
+        run: |
+          terraform import aws_s3_bucket_public_access_block.terraform_state aws-eks-platform-tfstate-917156309466
+
+      - name: Import S3 Ownership Controls
+        working-directory: terraform/bootstrap
+        run: |
+          terraform import aws_s3_bucket_ownership_controls.terraform_state aws-eks-platform-tfstate-917156309466
+
+      - name: Import S3 Bucket Policy
+        working-directory: terraform/bootstrap
+        run: |
+          terraform import aws_s3_bucket_policy.terraform_state aws-eks-platform-tfstate-917156309466
+
+      - name: Verify Local Terraform State
         working-directory: terraform/bootstrap
         run: terraform state list
 
-      - name: Terraform Plan
+      - name: Activate S3 Backend Configuration
         working-directory: terraform/bootstrap
-        run: terraform plan -out=tfplan
+        run: mv backend.tf.disabled backend.tf
 
-      - name: Save Local Terraform State
+      - name: Migrate State to S3
         working-directory: terraform/bootstrap
+        run: terraform init -migrate-state -force-copy
+
+      - name: Verify Remote Terraform State
         run: |
-          test -f terraform.tfstate
-          echo "Local Terraform state created successfully."
+          aws s3api head-object \
+            --bucket aws-eks-platform-tfstate-917156309466 \
+            --key aws-eks-platform/bootstrap/terraform.tfstate
+
+      - name: Display Remote State Object
+        run: |
+          aws s3 ls s3://aws-eks-platform-tfstate-917156309466/aws-eks-platform/bootstrap/
