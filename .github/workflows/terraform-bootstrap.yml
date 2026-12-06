@@ -3,14 +3,23 @@ name: Terraform Bootstrap
 
 on:
   workflow_dispatch:
+    inputs:
+      action:
+        description: "Select Terraform operation"
+        required: true
+        type: choice
+        options:
+          - plan
+          - apply
+        default: plan
 
 permissions:
   id-token: write
   contents: read
 
 jobs:
-  bootstrap:
-    name: Terraform Bootstrap
+  terraform:
+    name: Terraform ${{ inputs.action }}
     runs-on: ubuntu-latest
 
     steps:
@@ -47,6 +56,12 @@ jobs:
         working-directory: terraform/bootstrap
         run: terraform plan -out=tfplan
 
+      - name: Display Terraform Plan
+        if: inputs.action == 'plan'
+        working-directory: terraform/bootstrap
+        run: terraform show -no-color tfplan
+
       - name: Terraform Apply
+        if: inputs.action == 'apply'
         working-directory: terraform/bootstrap
         run: terraform apply -auto-approve tfplan
