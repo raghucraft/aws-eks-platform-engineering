@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   bootstrap:
-    name: Bootstrap Terraform State Backend
+    name: Terraform Bootstrap
     runs-on: ubuntu-latest
 
     steps:
@@ -31,7 +31,7 @@ jobs:
       - name: Verify AWS identity
         run: aws sts get-caller-identity
 
-      - name: Initialize Terraform with local state
+      - name: Terraform Init
         working-directory: terraform/bootstrap
         run: terraform init
 
@@ -43,54 +43,10 @@ jobs:
         working-directory: terraform/bootstrap
         run: terraform validate
 
-      - name: Import Existing S3 Bucket
+      - name: Terraform Plan
         working-directory: terraform/bootstrap
-        run: |
-          terraform import aws_s3_bucket.terraform_state aws-eks-platform-tfstate-917156309466
+        run: terraform plan -out=tfplan
 
-      - name: Import S3 Versioning
+      - name: Terraform Apply
         working-directory: terraform/bootstrap
-        run: |
-          terraform import aws_s3_bucket_versioning.terraform_state aws-eks-platform-tfstate-917156309466
-
-      - name: Import S3 Encryption
-        working-directory: terraform/bootstrap
-        run: |
-          terraform import aws_s3_bucket_server_side_encryption_configuration.terraform_state aws-eks-platform-tfstate-917156309466
-
-      - name: Import S3 Public Access Block
-        working-directory: terraform/bootstrap
-        run: |
-          terraform import aws_s3_bucket_public_access_block.terraform_state aws-eks-platform-tfstate-917156309466
-
-      - name: Import S3 Ownership Controls
-        working-directory: terraform/bootstrap
-        run: |
-          terraform import aws_s3_bucket_ownership_controls.terraform_state aws-eks-platform-tfstate-917156309466
-
-      - name: Import S3 Bucket Policy
-        working-directory: terraform/bootstrap
-        run: |
-          terraform import aws_s3_bucket_policy.terraform_state aws-eks-platform-tfstate-917156309466
-
-      - name: Verify Local Terraform State
-        working-directory: terraform/bootstrap
-        run: terraform state list
-
-      - name: Activate S3 Backend Configuration
-        working-directory: terraform/bootstrap
-        run: mv backend.tf.disabled backend.tf
-
-      - name: Migrate State to S3
-        working-directory: terraform/bootstrap
-        run: terraform init -migrate-state -force-copy
-
-      - name: Verify Remote Terraform State
-        run: |
-          aws s3api head-object \
-            --bucket aws-eks-platform-tfstate-917156309466 \
-            --key aws-eks-platform/bootstrap/terraform.tfstate
-
-      - name: Display Remote State Object
-        run: |
-          aws s3 ls s3://aws-eks-platform-tfstate-917156309466/aws-eks-platform/bootstrap/
+        run: terraform apply -auto-approve tfplan
