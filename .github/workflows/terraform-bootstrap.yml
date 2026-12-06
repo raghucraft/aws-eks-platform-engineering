@@ -33,7 +33,7 @@ jobs:
 
       - name: Initialize Terraform with local state
         working-directory: terraform/bootstrap
-        run: terraform init -backend=false
+        run: terraform init
 
       - name: Terraform Format Check
         working-directory: terraform/bootstrap
@@ -43,17 +43,23 @@ jobs:
         working-directory: terraform/bootstrap
         run: terraform validate
 
+      - name: Import Existing S3 Bucket
+        working-directory: terraform/bootstrap
+        run: |
+          terraform import \
+            aws_s3_bucket.terraform_state \
+            aws-eks-platform-tfstate-917156309466
+
+      - name: Verify Imported State
+        working-directory: terraform/bootstrap
+        run: terraform state list
+
       - name: Terraform Plan
         working-directory: terraform/bootstrap
         run: terraform plan -out=tfplan
 
-      - name: Create S3 State Bucket
-        working-directory: terraform/bootstrap
-        run: terraform apply -auto-approve tfplan
-
-      - name: Migrate Terraform State to S3
+      - name: Save Local Terraform State
         working-directory: terraform/bootstrap
         run: |
-          terraform init -migrate-state -force-copy
-
-          
+          test -f terraform.tfstate
+          echo "Local Terraform state created successfully."
