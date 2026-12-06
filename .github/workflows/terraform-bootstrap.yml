@@ -41,7 +41,7 @@ jobs:
       - name: Verify AWS identity
         run: aws sts get-caller-identity
 
-            - name: Inspect GitHub OIDC claims
+      - name: Inspect GitHub OIDC claims
         shell: bash
         run: |
           RESPONSE=$(curl -sS \
