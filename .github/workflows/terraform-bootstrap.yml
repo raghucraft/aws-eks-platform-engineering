@@ -22,46 +22,36 @@ jobs:
         with:
           terraform_version: "1.17.3"
 
-      - name: Verify Terraform version
-        run: terraform version
-
-      - name: Show GitHub OIDC context
-        run: |
-          echo "Repository: $GITHUB_REPOSITORY"
-          echo "Ref: $GITHUB_REF"
-          echo "Actor: $GITHUB_ACTOR"
-      
-      - name: Inspect GitHub OIDC claims
-        shell: bash
-        run: |
-          RESPONSE=$(curl -sS \
-            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
-
-          TOKEN=$(echo "$RESPONSE" | jq -r '.value')
-
-          PAYLOAD=$(echo "$TOKEN" | cut -d '.' -f2 | tr '_-' '/+' | base64 -d 2>/dev/null)
-
-          echo "$PAYLOAD" | jq '{
-            iss,
-            aud,
-            sub,
-            repository,
-            repository_id,
-            repository_owner,
-            repository_owner_id,
-            ref
-          }'
-
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::917156309466:role/GitHubActionsTerraformRole
           aws-region: us-east-1
-          role-session-name: GitHubActionsTerraform
 
       - name: Verify AWS identity
         run: aws sts get-caller-identity
 
-      
+      - name: Initialize Terraform with local state
+        working-directory: terraform/bootstrap
+        run: terraform init
+
+      - name: Terraform Format Check
+        working-directory: terraform/bootstrap
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Validate
+        working-directory: terraform/bootstrap
+        run: terraform validate
+
+      - name: Terraform Plan
+        working-directory: terraform/bootstrap
+        run: terraform plan -out=tfplan
+
+      - name: Create S3 State Bucket
+        working-directory: terraform/bootstrap
+        run: terraform apply -auto-approve tfplan
+
+      - name: Migrate Terraform State to S3
+        working-directory: terraform/bootstrap
+        run: |
+          terraform init -migrate-state -force-copy
