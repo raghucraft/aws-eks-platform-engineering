@@ -33,7 +33,7 @@ jobs:
 
       - name: Initialize Terraform with local state
         working-directory: terraform/bootstrap
-        run: terraform init init -backend=false
+        run: terraform init -backend=false
 
       - name: Terraform Format Check
         working-directory: terraform/bootstrap
