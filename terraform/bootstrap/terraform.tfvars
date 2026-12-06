@@ -1,0 +1,5 @@
+aws_region          = "us-east-1"
+project_name        = "aws-eks-platform-engineering"
+environment         = "bootstrap"
+bucket_name_prefix  = "aws-eks-platform-tfstate"
+expected_account_id = "917156309466"
