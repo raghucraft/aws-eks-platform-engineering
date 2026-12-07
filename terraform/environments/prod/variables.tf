@@ -11,9 +11,9 @@ variable "project_name" {
 }
 
 variable "environment" {
-    description  = "Deployment environment"
+    description  = "Production environment"
     type         = string
-    default      = "dev"
+    default      = "Prod"
 }
 
 variable "expected_account_id" {
