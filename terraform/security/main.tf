@@ -3,11 +3,11 @@
 # -------------------------------
 
 resource "aws_iam_role" "eks_cluster" {
-  name               = "$(var.project_name)-eks-cluster-role"
-  assume_role_policy = data.aws_iam_policy_document.eks_cluster_assume_role.json
+  name               = "${var.project_name}-eks-cluster-role"
+  assume_role_policy = data.aws_iam_policy_document.eks_assume_role_policy.json
 
-  tags = merge(Local.common_tags, {
-    Name = "$(var.project_name)-eks-cluster-role"
+  tags = merge(local.common_tags, {
+    Name = "${var.project_name}-eks-cluster-role"
   })
 }
 
@@ -21,11 +21,11 @@ resource "aws_iam_role_policy_attachment" "eks_cluster_policy" {
 # -------------------------------------------
 
 resource "aws_iam_role" "eks_node" {
-  name               = "$(var.project_name)-eks-node-role"
+  name               = "${var.project_name}-eks-node-role"
   assume_role_policy = data.aws_iam_policy_document.eks_node_assume_role.json
 
   tags = merge(local.common_tags, {
-    Name = "$(var.project_name)-eks-node-role"
+    Name = "${var.project_name}-eks-node-role"
 
   })
 }
@@ -40,7 +40,7 @@ resource "aws_iam_role_policy_attachment" "eks_ecr_pull_policy" {
 # -------------------------------------------
 
 resource "aws_security_group" "eks_nodes" {
-  name        = "$(var.project_name)-eks-nodes-sg"
+  name        = "${var.project_name}-eks-nodes-sg"
   description = "Security group for EKS worker nodes"
   vpc_id      = local.vpc_id
 
@@ -61,6 +61,6 @@ resource "aws_security_group" "eks_nodes" {
   }
 
   tags = merge(local.common_tags, {
-    Name = "$(var.project_name)-eks-nodes-sg"
+    Name = "${var.project_name}-eks-nodes-sg"
   })
 }
