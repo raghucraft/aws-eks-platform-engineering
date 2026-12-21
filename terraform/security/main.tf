@@ -6,9 +6,9 @@ resource "aws_iam_role" "eks_cluster" {
   name               = "${var.project_name}-eks-cluster-role"
   assume_role_policy = data.aws_iam_policy_document.eks_assume_role_policy.json
 
-  tags = merge(local.common_tags, {
+  tags = {
     Name = "${var.project_name}-eks-cluster-role"
-  })
+  }
 }
 
 resource "aws_iam_role_policy_attachment" "eks_cluster_policy" {
@@ -24,10 +24,9 @@ resource "aws_iam_role" "eks_node" {
   name               = "${var.project_name}-eks-node-role"
   assume_role_policy = data.aws_iam_policy_document.eks_node_assume_role.json
 
-  tags = merge(local.common_tags, {
+  tags = {
     Name = "${var.project_name}-eks-node-role"
-
-  })
+  }
 }
 
 resource "aws_iam_role_policy_attachment" "eks_worker_node_policy" {
@@ -65,7 +64,7 @@ resource "aws_security_group" "eks_nodes" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = merge(local.common_tags, {
+  tags = {
     Name = "${var.project_name}-eks-nodes-sg"
-  })
+  }
 }
