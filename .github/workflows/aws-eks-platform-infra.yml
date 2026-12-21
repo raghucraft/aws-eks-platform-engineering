@@ -131,9 +131,15 @@ jobs:
             terraform fmt -check -recursive
             terraform validate
 
-            terraform plan \
+            if terraform plan \
               -input=false \
-              -out=tfplan
+              -out=tfplan; then
+              echo "Terraform plan completed successfully."
+            else
+              PLAN_EXIT_CODE=$?
+              echo "Terraform plan failed with exit code: ${PLAN_EXIT_CODE}"
+              exit "$PLAN_EXIT_CODE"
+            fi
 
             if [[ "$ACTION" == "apply" ]]; then
               terraform apply \
