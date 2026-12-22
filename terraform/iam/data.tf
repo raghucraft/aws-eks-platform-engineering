@@ -14,7 +14,7 @@ data "aws_iam_policy" "vpc_cni" {
   arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"
 }
 
-data "aws_iam_policy_document" "Pod_identity_trust" {
+data "aws_iam_policy_document" "pod_identity_trust" {
   statement {
     effect = "Allow"
 
@@ -41,4 +41,8 @@ data "aws_iam_policy_document" "Pod_identity_trust" {
 
     }
   }
+}
+
+data "aws_iam_policy" "ebs_csi" {
+  arn = "arn:aws:iam::aws:policy/AmazonEBSCSIDriverPolicyV2"
 }
