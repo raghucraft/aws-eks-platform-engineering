@@ -27,3 +27,8 @@ output "internet_gateway_id" {
   description = "Internet Gateway ID"
   value       = aws_internet_gateway.main.id
 }
+
+output "private_route_table_id" {
+  description = "Private route table ID used by NAT Gateway routes"
+  value       = aws_route_table.private.id
+}
