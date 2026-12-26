@@ -1,0 +1,9 @@
+aws_region                = "us-east-1"
+project_name              = "aws-eks-platform-engineering"
+environment               = "prod"
+cluster_version           = "1.35"
+endpoint_private_access   = true
+endpoint_public_access    = true
+public_access_cidrs       = []
+enabled_cluster_log_types = ["api", "audit", "authenticator"]
+deletion_protection       = false
